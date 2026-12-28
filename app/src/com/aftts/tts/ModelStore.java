@@ -13,11 +13,33 @@ import java.util.ArrayList;
 public class ModelStore {
     public interface Progress { void on(String phase, long done, long total); }
 
+    /** Older builds kept one model per language; give that install to the first voice that used it. */
+    private static void migrateLegacy(Context c, String id) {
+        try {
+            if (id.startsWith("cadence-")) {
+                String lang = Cadence.langOf(id);
+                File legacy = Cadence.dir(c, lang);
+                if (!legacy.isDirectory()) return;
+                for (String voice : new String[]{"cadence-ar-tariq", "cadence-ar-layla", "cadence-en-daniel", "cadence-en-claire", "cadence-en-daniel-legacy", "cadence-en-claire-legacy"}) {
+                    if (!lang.equals(Cadence.langOf(voice))) continue;
+                    File target = Cadence.voiceDir(c, voice);
+                    if (!target.exists()) { legacy.renameTo(target); return; }
+                }
+            } else if (id.startsWith("supertonic-")) {
+                File models = new File(c.getFilesDir(), "models");
+                File legacy = new File(models, "supertonic");
+                if (!legacy.isDirectory()) return;
+                File target = new File(models, "supertonic-ar");
+                if (!target.exists()) legacy.renameTo(target);
+            }
+        } catch (Throwable ignore) {}
+    }
+
     public static File dir(Context c, String id) {
         if (VoiceImport.imported(id)) return VoiceImport.dir(c,id);
-        if (id.startsWith("cadence-")) return Cadence.dir(c,Cadence.langOf(id));
+        if (id.startsWith("cadence-")) return Cadence.voiceDir(c,id);
         if ("mms-ar".equals(id)) return MmsTts.dir(c);
-        if (id != null && id.startsWith("supertonic-")) return new File(new File(c.getFilesDir(), "models"), "supertonic");
+        if (id != null && id.startsWith("supertonic-")) return new File(new File(c.getFilesDir(), "models"), id);
         if ("pocket-en".equals(id)) return PocketTts.dir(c);
         if (id.startsWith("fasih-")) return new File(new File(Rhvoice.dataDir(c), "voices"), id);
         return new File(new File(c.getFilesDir(), "models"), id);
@@ -49,8 +71,38 @@ public class ModelStore {
     static String groupKey(String id){return FasihNeural.id(id)?FasihNeural.group(id):Phonon.id(id)?Phonon.group(id):TinyVoca.group(id);}
     static String packName(Context c,String id){return FasihNeural.id(id)?FasihNeural.packName(c,id):Phonon.id(id)?Phonon.packName(c,id):TinyVoca.langName(c,id);}
     static String engineName(String id){return FasihNeural.id(id)?"Fasih neural":Phonon.id(id)?"Phonon":"Tiny-voca";}
+    /** Engines whose voices live inside one downloaded model file. */
+    static boolean sharedModel(String id) {
+        return id != null && (id.startsWith("cadence-") || id.startsWith("supertonic-"))
+                || FasihNeural.id(id) || Phonon.id(id) || TinyVoca.id(id);
+    }
+
+    private static boolean sameModel(String a, String b) {
+        if (a == null || b == null) return false;
+        if (a.startsWith("cadence-") && b.startsWith("cadence-")) return String.valueOf(Cadence.langOf(a)).equals(String.valueOf(Cadence.langOf(b)));
+        if (FasihNeural.id(a) && FasihNeural.id(b)) return FasihNeural.packOf(a).equals(FasihNeural.packOf(b));
+        if (Phonon.id(a) && Phonon.id(b)) return Phonon.group(a).equals(Phonon.group(b));
+        if (TinyVoca.id(a) && TinyVoca.id(b)) return TinyVoca.group(a).equals(TinyVoca.group(b));
+        return a.startsWith("supertonic-") && b.startsWith("supertonic-");
+    }
+
+    /** One voice switched off does not remove the model the other voices share. */
+    private static boolean otherVoiceOn(Context c, String id) {
+        for (Catalog.Voice v : Catalog.ALL) {
+            if (v.id.equals(id) || !sameModel(v.id, id)) continue;
+            if (Prefs.voiceOn(Prefs.get(c), v.id) && installedBase(c, v.id)) return true;
+        }
+        return false;
+    }
+
     public static boolean installed(Context c, String id) {
-        if (id != null && id.startsWith("cadence-")) return Cadence.installed(c,Cadence.langOf(id));
+        if (!installedBase(c, id)) return false;
+        return !sharedModel(id) || Prefs.voiceOn(Prefs.get(c), id);
+    }
+
+    private static boolean installedBase(Context c, String id) {
+        migrateLegacy(c, id);
+        if (id != null && id.startsWith("cadence-")) return Cadence.installed(c,id);
         if ("mms-ar".equals(id)) return MmsTts.installed(c);
         if ("pocket-en".equals(id)) return PocketTts.installed(c);
         if (id != null && id.startsWith("supertonic-")) {
@@ -66,7 +118,15 @@ public class ModelStore {
     }
 
     public static void delete(Context c, String id) {
-        if (id != null && id.startsWith("cadence-")) { Cadence.delete(c,Cadence.langOf(id)); return; }
+        if (sharedModel(id) && installedBase(c, id)) {
+            Prefs.setVoiceOn(Prefs.get(c), id, false);
+            if (otherVoiceOn(c, id)) return; // the shared model stays for the other voices
+        }
+        deleteFiles(c, id);
+    }
+
+    private static void deleteFiles(Context c, String id) {
+        if (id != null && id.startsWith("cadence-")) { Cadence.delete(c,id); return; }
         if ("mms-ar".equals(id)) { MmsTts.delete(c); return; }
         if (FasihNeural.id(id)) { FasihNeural.delete(c,FasihNeural.packOf(id));return; }
         if (Phonon.id(id)) { Phonon.delete(c,id);return; }
@@ -107,7 +167,11 @@ public class ModelStore {
     }
 
     public static void install(Context c, Catalog.Voice v, Progress pr, boolean[] cancel) throws IOException {
-        if (v.type == Catalog.CADENCE) { Cadence.install(c,Cadence.langOf(v.id),pr,cancel); return; }
+        if (sharedModel(v.id)) {
+            Prefs.setVoiceOn(Prefs.get(c), v.id, true);
+            if (installedBase(c, v.id)) { pr.on("unpack", 1, 1); return; }
+        }
+        if (v.type == Catalog.CADENCE) { Cadence.install(c,v.id,pr,cancel); return; }
         if (v.type == Catalog.MMSAR) { MmsTts.install(c,pr,cancel); return; }
         if (v.type == Catalog.FNEURAL) { pr.on("download",0,-1); FasihNeural.install(c,FasihNeural.packOf(v.id)); return; }
         if (v.type == Catalog.PHONON) { Phonon.install(c,v.id,pr,cancel);return; }

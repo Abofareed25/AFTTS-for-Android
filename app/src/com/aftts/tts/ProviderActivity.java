@@ -45,6 +45,11 @@ public class ProviderActivity extends Base {
     private final SamplePlayer.Host sampleHost = new SamplePlayer.Host() {
         public void onSampleState(String voiceId) { updateAllListen(); }
         public void onSampleMessage(String text) { postMsg(text); }
+        public void onSampleBroken(String voiceId) {
+            Prefs.markSampleBroken(p, voiceId);
+            Button lb = rowListen.get(voiceId);
+            if (lb != null) lb.setVisibility(android.view.View.GONE);
+        }
     };
 
     @Override
@@ -74,6 +79,13 @@ public class ProviderActivity extends Base {
         super.onDestroy();
     }
 
+    /** The catalog arrived after this page was drawn: the provider's voice list may be incomplete. */
+    @Override
+    protected void onCatalogReady() {
+        if (cur != this || isFinishing() || builtWithCatalog) return;
+        showProviderForSearch();
+    }
+
     private void showProviderForSearch() {
         String keep=searchField==null?"":searchField.getText().toString();
         setContentView(build());
@@ -81,7 +93,10 @@ public class ProviderActivity extends Base {
         if(launchSearchVoice!=null)VoiceSearch.jumpToMatch(root,launchSearchVoice);
     }
 
+    private boolean builtWithCatalog;
+
     private android.view.View build() {
+        builtWithCatalog = Catalog.warmed();
         rowBtn.clear(); rowListen.clear(); rowName.clear(); rowGroup.clear(); byId.clear(); state.clear(); spk.clear();
         statePassRunning = false;
         keyField = modelField = null;
@@ -125,7 +140,7 @@ public class ProviderActivity extends Base {
 
     private void addSave(LinearLayout ll) {
         Button save = button(getString(R.string.save));
-        save.setOnClickListener(v -> { saveFields(); status.setText(R.string.key_saved); say(getString(R.string.key_saved)); });
+        save.setOnClickListener(v -> { saveFields(); flashSay(status, getString(R.string.key_saved)); });
         ll.addView(save);
     }
 
@@ -226,7 +241,7 @@ public class ProviderActivity extends Base {
         row.addView(b);
         rowBtn.put(v.id, b);
 
-        if (v.sample != null) {
+        if (v.sample != null && !Prefs.sampleBroken(p, v.id)) {
             // only voices with a published sample get a Listen button in the list
             Button lb = small(getString(R.string.listen));
             lb.setOnClickListener(x -> listenClick(v));
@@ -485,7 +500,7 @@ public class ProviderActivity extends Base {
     private static void postMsg(final String s) {
         final ProviderActivity a = cur;
         if (a == null) return;
-        a.runOnUiThread(() -> { if (a.status != null) { a.status.setText(s); a.say(s); } });
+        a.runOnUiThread(() -> { if (a.status != null) a.flashSay(a.status, s); });
     }
 
     @Override

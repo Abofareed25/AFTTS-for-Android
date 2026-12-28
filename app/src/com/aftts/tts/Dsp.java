@@ -39,9 +39,14 @@ public class Dsp {
     }
 
     public static byte[] toBytes(short[] s, float gain) {
+        // A gain above 1 lifts the engine's silent tail too (dither and any DC offset), which is heard
+        // as a hiss or a tick just as the reading ends. Anything that quiet is silence: keep it at zero.
+        final int gate = gain > 1f ? 64 : 0;
         byte[] b = new byte[s.length * 2];
         for (int i = 0; i < s.length; i++) {
-            int v = Math.round(s[i] * gain);
+            int raw = s[i];
+            if (gate > 0 && raw > -gate && raw < gate) { b[2 * i] = 0; b[2 * i + 1] = 0; continue; }
+            int v = Math.round(raw * gain);
             if (v > 32767) v = 32767; else if (v < -32768) v = -32768;
             b[2 * i] = (byte) v;
             b[2 * i + 1] = (byte) (v >> 8);
@@ -51,7 +56,7 @@ public class Dsp {
 
     /** Change tempo without changing pitch. t > 1 is faster. */
     public static short[] stretch(short[] x, double t) {
-        if (Math.abs(t - 1) < 0.03 || x.length < 4096) return x;
+        if (Math.abs(t - 1) < 0.005 || x.length < 4096) return x; // 1 slider point is 2%, so act on it
         final int w = 1024, hs = 512, tol = 256;
         int outLen = (int) (x.length / t) + 2 * w;
         float[] out = new float[outLen], norm = new float[outLen];
@@ -83,6 +88,16 @@ public class Dsp {
         for (int i = 0; i < n; i++) {
             float v = norm[i] > 1e-3f ? out[i] / norm[i] : out[i];
             r[i] = (short) Math.max(-32768, Math.min(32767, Math.round(v)));
+        }
+        // The two ends are covered by fewer windows, so their level jumps instead of following the
+        // speech: that step is the tick and the hiss heard after the last word. Ramp both ends to
+        // silence, which is what the ear expects at the start and the end of a reading anyway.
+        int fi = Math.min(n / 2, 72);    // about 3 ms at 24 kHz
+        int fo = Math.min(n / 2, 240);   // about 10 ms at 24 kHz
+        for (int i = 0; i < fi; i++) r[i] = (short) Math.round(r[i] * (i / (double) fi));
+        for (int i = 0; i < fo; i++) {
+            int idx = n - 1 - i;
+            r[idx] = (short) Math.round(r[idx] * (i / (double) fo));
         }
         return r;
     }

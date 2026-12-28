@@ -56,6 +56,11 @@ public class ManageVoicesActivity extends Base {
         },"voice-zip-import").start();
     }
     @Override
+    protected void onCatalogReady() {
+        if (!builtWithCatalog && !isFinishing()) setContentView(build());
+    }
+
+    @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         preview=new LocalVoicePreview(this,new LocalVoicePreview.Update(){public void changed(){updatePreview();}public void message(int r){say(getString(r));}});
@@ -67,18 +72,30 @@ public class ManageVoicesActivity extends Base {
 
     private String lastQuery = "";
 
-    private void fill(LinearLayout ll, String query) {
+    private volatile int fillGen;
+
+    /** The installed-voice scan reads the disk for every voice, so it runs off the UI thread. */
+    private void fill(final LinearLayout ll, final String query) {
+        final int gen = ++fillGen;
+        final String t = query.trim().toLowerCase(java.util.Locale.ROOT);
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            java.util.List<Catalog.Voice> found = new java.util.ArrayList<>();
+            for (Catalog.Voice v : Catalog.stableSnapshot()) {
+                if (!ModelStore.installed(app, v.id)) continue;
+                if (!t.isEmpty() && !(Prefs.displayName(p, v).toLowerCase(java.util.Locale.ROOT).contains(t)
+                        || (v.name != null && v.name.toLowerCase(java.util.Locale.ROOT).contains(t))
+                        || Catalog.providerOf(v).toLowerCase(java.util.Locale.ROOT).contains(t))) continue;
+                found.add(v);
+            }
+            final java.util.List<Catalog.Voice> inst = found;
+            runOnUiThread(() -> { if (gen == fillGen && !isFinishing()) render(ll, inst); });
+        }, "installed-voices").start();
+    }
+
+    private void render(LinearLayout ll, java.util.List<Catalog.Voice> inst) {
         ll.removeAllViews();listens.clear();listenNames.clear();
-        String t = query.trim().toLowerCase(java.util.Locale.ROOT);
         boolean any = false;
-        java.util.List<Catalog.Voice> inst = new java.util.ArrayList<>();
-        for (Catalog.Voice v : Catalog.ALL) {
-            if (!ModelStore.installed(this, v.id)) continue;
-            if (!t.isEmpty() && !(Prefs.displayName(p, v).toLowerCase(java.util.Locale.ROOT).contains(t)
-                    || (v.name != null && v.name.toLowerCase(java.util.Locale.ROOT).contains(t))
-                    || Catalog.providerOf(v).toLowerCase(java.util.Locale.ROOT).contains(t))) continue;
-            inst.add(v);
-        }
         for (String lang : Catalog.langOrder(this, inst)) {
             boolean header = false;
             for (Catalog.Voice v : inst) {
@@ -91,7 +108,10 @@ public class ManageVoicesActivity extends Base {
         if (!any) ll.addView(text(getString(R.string.manage_none), 16, 16));
     }
 
+    private boolean builtWithCatalog;
+
     private android.view.View build() {
+        builtWithCatalog = Catalog.warmed();
         focusTarget = null;
         ScrollView[] sv = new ScrollView[1];
         LinearLayout ll = page(sv);
@@ -137,10 +157,14 @@ public class ManageVoicesActivity extends Base {
         if (v.id.equals(focusId)) focusTarget = nameBtn;
         nameBtn.setOnClickListener(x -> openVoice(v));
 
-        Button listen = smallButton(getString(R.string.listen));
-        listen.setOnClickListener(x -> preview.toggle(v));
-        listens.put(v.id, listen);
-        listenNames.put(v.id, shown);
+        Button listen = null;
+        if (v.sample != null && !Prefs.sampleBroken(p, v.id)) {
+            // Listen only where the voice publishes a sample that plays; nothing else gets the button
+            listen = smallButton(getString(R.string.listen));
+            listen.setOnClickListener(x -> preview.toggle(v));
+            listens.put(v.id, listen);
+            listenNames.put(v.id, shown);
+        }
 
         boolean whole = ModelStore.removablePack(this, v.id);
         String remove = getString(whole ? R.string.tiny_remove : R.string.delete);
@@ -150,7 +174,7 @@ public class ManageVoicesActivity extends Base {
         LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         wide.setMarginEnd(dp(4));
         row.addView(nameBtn, wide);
-        row.addView(listen);
+        if (listen != null) row.addView(listen);
         row.addView(del);
         ll.addView(row);
         updatePreview();

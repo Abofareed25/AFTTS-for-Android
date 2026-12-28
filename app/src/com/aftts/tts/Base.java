@@ -47,10 +47,27 @@ public abstract class Base extends Activity {
     protected boolean isDark() { return !resolveTheme(this).equals("light"); }
     protected boolean isAmoled() { return resolveTheme(this).equals("amoled"); }
 
+    private boolean catalogAtCreate, catalogHandled;
+
+    private final Runnable catalogReady = new Runnable() {
+        public void run() { if (!isFinishing()) catalogArrived(); }
+    };
+
+    /** One refill per page, whether the catalog report arrives as a callback or is noticed in onResume. */
+    private void catalogArrived() {
+        if (catalogHandled) return;
+        catalogHandled = true;
+        onCatalogReady();
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         p = Prefs.get(this);
-        Catalog.ensureFasih(this);
+        catalogAtCreate = Catalog.warmed();
+        // Both of these read the disk and the package manager; they run in the background so the page
+        // appears at once, and onCatalogReady() fills in what they add.
+        Catalog.warmAsync(this);
+        SysEngine.warmAsync(this);
         madeTheme = resolveTheme(this);
         setTheme(madeTheme.equals("light") ? android.R.style.Theme_Material_Light_NoActionBar : madeTheme.equals("amoled") ? R.style.AmoledTheme : android.R.style.Theme_Material_NoActionBar);
         super.onCreate(saved);
@@ -59,8 +76,20 @@ public abstract class Base extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Catalog.addReadyListener(catalogReady);
+        // the catalog can finish between onCreate and here, which would miss the callback
+        if (Catalog.warmed() && !catalogAtCreate) catalogArrived();
         if (!resolveLang(this).equals(madeLang) || !resolveTheme(this).equals(madeTheme)) recreate();
     }
+
+    @Override
+    protected void onPause() {
+        Catalog.removeReadyListener(catalogReady);
+        super.onPause();
+    }
+
+    /** Called on the UI thread when the voice catalog finished loading after this page was drawn. */
+    protected void onCatalogReady() {}
 
     protected TextView text(String s, int sp, int top) {
         TextView t = new TextView(this);
@@ -126,18 +155,53 @@ public abstract class Base extends Activity {
     }
 
     /**
+     * Shows a message and takes it away again after a few seconds, so no status line stays on the screen.
+     * flash() leaves the announcement to the view itself (live regions announce their own changes);
+     * flashSay() also speaks the message through TalkBack.
+     */
+    private final java.util.WeakHashMap<TextView, Integer> flashGen = new java.util.WeakHashMap<>();
+
+    protected void flash(TextView tv, CharSequence s) { flash(tv, s, 4000, false); }
+
+    protected void flashSay(TextView tv, CharSequence s) { flash(tv, s, 4000, true); }
+
+    protected void flash(final TextView tv, final CharSequence s, long ms, boolean announce) {
+        if (tv == null || s == null) return;
+        tv.setText(s);
+        if (announce) say(s.toString());
+        Integer old = flashGen.get(tv);
+        int gen = (old == null ? 0 : old.intValue()) + 1;
+        flashGen.put(tv, Integer.valueOf(gen));
+        final int mine = gen;
+        tv.postDelayed(new Runnable() {
+            public void run() {
+                Integer now = flashGen.get(tv);
+                if (now != null && now.intValue() == mine && tv.getText().length() > 0) tv.setText("");
+            }
+        }, ms);
+    }
+
+    /**
      * A slider that TalkBack reads as "name, value %", with real value (not the 0-based progress),
-     * plus explicit actions: increase/decrease by 10 and reset to 100.
+     * plus explicit actions: one step up, one step down, and reset to the normal value. The step is
+     * the unit TalkBack moves by, so every swipe changes the value by exactly that much.
      */
     protected SeekBar accessibleSlider(final String name, final int min, final int max, int current,
                                        final TextView visibleLabel, final java.util.function.IntConsumer onChange) {
+        return accessibleSlider(name, min, max, current, visibleLabel, 1, 100, onChange);
+    }
+
+    protected SeekBar accessibleSlider(final String name, final int min, final int max, int current,
+                                       final TextView visibleLabel, final int step, final int reset,
+                                       final java.util.function.IntConsumer onChange) {
+        final int swipe = Math.max(1, step); // one TalkBack swipe moves this many points
         final SeekBar sb = new SeekBar(this);
         target48(sb);
-        sb.setMax(max - min);
-        sb.setProgress(Math.max(min, Math.min(max, current)) - min);
+        sb.setMax(Math.max(1, max - min)); // one position is one point, so the +/- buttons can move by 1
+        sb.setProgress(Math.max(0, Math.min(sb.getMax(), Math.max(min, Math.min(max, current)) - min)));
         final String pct = getString(R.string.percent_fmt);
         final Runnable refresh = () -> {
-            int val = sb.getProgress() + min;
+            int val = min + sb.getProgress();
             String v = String.format(Locale.getDefault(), pct, val);
             visibleLabel.setText(name + ": " + v);
             if (Build.VERSION.SDK_INT >= 30) {
@@ -160,19 +224,27 @@ public abstract class Base extends Activity {
             }
             @Override
             public boolean performAccessibilityAction(View host, int action, Bundle args) {
-                int val = sb.getProgress() + min;
-                if (action == A_UP) val = Math.min(max, val + 10);
-                else if (action == A_DOWN) val = Math.max(min, val - 10);
-                else if (action == A_RESET) val = Math.max(min, Math.min(max, 100));
+                int pos = sb.getProgress();
+                // TalkBack's own swipe up/down on a slider arrives as a scroll action: move one step
+                if (action == A_UP || action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) pos = Math.min(sb.getMax(), pos + swipe);
+                else if (action == A_DOWN || action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) pos = Math.max(0, pos - swipe);
+                else if (action == A_RESET) pos = Math.max(min, Math.min(max, reset)) - min;
                 else return super.performAccessibilityAction(host, action, args);
-                sb.setProgress(val - min);
+                sb.setProgress(pos);
                 return true;
             }
         });
+        final int[] lastPos = {sb.getProgress()};
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int v, boolean user) {
                 refresh.run();
-                onChange.accept(v + min);
+                onChange.accept(min + v);
+                // the same tick the buttons give, so a drag, a TalkBack swipe and a button press all
+                // feel the same: one tick per step of the value
+                if (v != lastPos[0]) {
+                    lastPos[0] = v;
+                    s.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                }
             }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}

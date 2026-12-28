@@ -30,8 +30,24 @@ public class SysEngine {
         Info(String p, String l) { pkg = p; label = l; }
     }
 
+    // Asking the package manager for the engines and loading their labels is not free, and every voice
+    // picker asks for it. One answer is kept for a minute and reused.
+    private static volatile List<Info> CACHE;
+    private static volatile long CACHE_AT;
+
+    /** Fills the engine list in the background so the first page that needs it does not wait. */
+    public static void warmAsync(final Context ctx) {
+        if (CACHE != null) return;
+        final Context app = ctx.getApplicationContext();
+        Thread t = new Thread(() -> { try { list(app); } catch (Throwable ignore) {} }, "engine-list");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** Every installed engine except AFTTS itself. */
     public static List<Info> list(Context ctx) {
+        List<Info> cached = CACHE;
+        if (cached != null && android.os.SystemClock.elapsedRealtime() - CACHE_AT < 60000) return cached;
         List<Info> out = new ArrayList<>();
         try {
             PackageManager pm = ctx.getPackageManager();
@@ -50,7 +66,10 @@ public class SysEngine {
             }
         } catch (Throwable ignore) {}
         java.util.Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
-        return out;
+        List<Info> fixed = java.util.Collections.unmodifiableList(out);
+        CACHE = fixed;
+        CACHE_AT = android.os.SystemClock.elapsedRealtime();
+        return fixed;
     }
 
     public static boolean installed(Context ctx, String pkg) {

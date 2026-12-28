@@ -16,6 +16,7 @@ final class SamplePlayer {
     interface Host {
         void onSampleState(String voiceId);   // the playing voice changed (may be null)
         void onSampleMessage(String text);    // short status line, also announced
+        void onSampleBroken(String voiceId);  // this voice cannot play a sample here; drop its button
     }
 
     private static volatile String busy;
@@ -64,7 +65,7 @@ final class SamplePlayer {
         boolean installed = ModelStore.installed(app, v.id);
         if (v.sample == null) {
             if (installed && synthesizes(v)) synth(app, v, host);
-            else host.onSampleMessage(app.getString(R.string.no_sample));
+            else { host.onSampleBroken(v.id); host.onSampleMessage(app.getString(R.string.no_sample)); }
             return;
         }
         if (installed && synthesizes(v)) { synth(app, v, host); return; }
@@ -114,6 +115,7 @@ final class SamplePlayer {
                     if (isBusy(v.id)) {
                         busy = null;
                         host.onSampleState(null);
+                        host.onSampleBroken(v.id);
                         host.onSampleMessage(app.getString(R.string.sample_failed));
                     }
                 });
@@ -155,6 +157,7 @@ final class SamplePlayer {
                     if (isBusy(v.id)) {
                         busy = null;
                         host.onSampleState(null);
+                        host.onSampleBroken(v.id);
                         host.onSampleMessage(app.getString(R.string.sample_failed));
                     }
                 });
@@ -184,6 +187,7 @@ final class SamplePlayer {
         } catch (Throwable t) {
             stop();
             host.onSampleState(null);
+            host.onSampleBroken(v.id);
             host.onSampleMessage(app.getString(R.string.sample_failed));
         }
     }

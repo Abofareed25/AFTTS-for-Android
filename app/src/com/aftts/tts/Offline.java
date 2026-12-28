@@ -10,6 +10,11 @@ public class Offline {
         void start(int rate);
         void write(byte[] pcm, int off, int len);
         boolean stopped();
+        /**
+         * Ask the player to change speed itself (the phone's own stretcher, smoother than ours).
+         * Returns false when this sink cannot, and the caller stretches the audio instead.
+         */
+        default boolean speed(float factor) { return false; }
     }
 
     // Up to two loaded models stay in memory (typically one Arabic and one English voice), each with its own lock,

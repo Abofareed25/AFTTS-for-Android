@@ -13,6 +13,7 @@ public class VoiceActivity extends Base {
     private Button action, play;
     private EditText speaker, alias;
     private volatile boolean running;
+    private String pendingId;
     private final boolean[] cancel = {false};
 
     private final SamplePlayer.Host sampleHost = new SamplePlayer.Host() {
@@ -20,9 +21,12 @@ public class VoiceActivity extends Base {
             if (play == null) return;
             play.setText(SamplePlayer.isBusy(v.id) ? R.string.stop : R.string.play_sample);
         }
+        public void onSampleBroken(String voiceId) {
+            Prefs.markSampleBroken(p, voiceId);
+            if (play != null) play.setVisibility(android.view.View.GONE);
+        }
         public void onSampleMessage(String text) {
-            if (statusLine != null && !running) statusLine.setText(text);
-            say(text);
+            if (statusLine != null && !running) flashSay(statusLine, text); else say(text);
         }
     };
 
@@ -31,7 +35,27 @@ public class VoiceActivity extends Base {
         super.onCreate(saved);
         String id = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_ID);
         v = id == null ? null : Catalog.find(id);
+        if (v == null && id != null && !Catalog.warmed()) {
+            // The catalog is still loading in the background: show this voice as soon as it is known
+            // instead of closing the page.
+            pendingId = id;
+            setTitle(getString(R.string.app_name));
+            setContentView(text(getString(R.string.working), 16, 24));
+            return;
+        }
         if (v == null) { finish(); return; }
+        setTitle(v.name);
+        setContentView(build());
+        refreshStateAsync();
+    }
+
+    @Override
+    protected void onCatalogReady() {
+        if (pendingId == null) { refreshStateAsync(); return; }
+        Catalog.Voice found = Catalog.find(pendingId);
+        if (found == null) { finish(); return; }
+        pendingId = null;
+        v = found;
         setTitle(v.name);
         setContentView(build());
         refreshStateAsync();
@@ -77,7 +101,7 @@ public class VoiceActivity extends Base {
         ll.addView(action);
 
         play = button(getString(R.string.play_sample));
-        play.setVisibility(v.sample != null ? android.view.View.VISIBLE : android.view.View.GONE);
+        play.setVisibility(v.sample != null && !Prefs.sampleBroken(p, v.id) ? android.view.View.VISIBLE : android.view.View.GONE);
         play.setOnClickListener(x -> SamplePlayer.toggle(getApplicationContext(), v, sampleHost));
         ll.addView(play);
 
@@ -107,7 +131,7 @@ public class VoiceActivity extends Base {
                 }
                 if (play != null) {
                     // Play sample only where the publisher has a sample; nothing else here plays
-                    boolean canPlay = v.sample != null;
+                    boolean canPlay = v.sample != null && !Prefs.sampleBroken(p, v.id);
                     play.setVisibility(canPlay ? android.view.View.VISIBLE : android.view.View.GONE);
                     play.setEnabled(canPlay);
                 }
@@ -170,7 +194,7 @@ public class VoiceActivity extends Base {
         synchronized (cancel) { cancel[0] = false; }
         runOnUiThread(() -> {
             if (action != null) { action.setText(R.string.cancel); action.setContentDescription(getString(R.string.cancel)); }
-            if (statusLine != null) statusLine.setText(R.string.starting);
+            if (statusLine != null) flashSay(statusLine, getString(R.string.starting));
         });
         say(getString(R.string.dl_started, v.name));
         new Thread(() -> {

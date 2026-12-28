@@ -97,6 +97,14 @@ final class Cadence {
 
     static File dir(Context c, String lang) { return new File(new File(c.getFilesDir(), "cadence"), lang); }
 
+    /** Each voice keeps its own copy of the model, so every voice downloads and deletes on its own. */
+    static File voiceDir(Context c, String voiceId) { return new File(new File(c.getFilesDir(), "cadence"), voiceId); }
+
+    private static String langFor(String key) {
+        if (key == null) return null;
+        return key.startsWith("cadence-") ? langOf(key) : key;
+    }
+
     /** True when the device can load the library (Android 7 and later, with the matching ABI). */
     static boolean supported() {
         synchronized (LOCK) {
@@ -114,16 +122,17 @@ final class Cadence {
         }
     }
 
-    static boolean installed(Context c, String lang) {
+    static boolean installed(Context c, String key) {
+        String lang = langFor(key);
         if (lang == null) return false;
-        File d = dir(c, lang);
+        File d = voiceDir(c, key);
         if (!new File(d, ".ok").isFile()) return false;
         for (Part p : parts(lang)) if (new File(d, p.name()).length() != p.bytes) return false;
         return true;
     }
 
-    static String version(Context c, String lang) {
-        File f = new File(dir(c, lang), ".ver");
+    static String version(Context c, String key) {
+        File f = new File(voiceDir(c, key), ".ver");
         if (!f.isFile()) return "";
         try {
             byte[] raw = new byte[(int) f.length()];
@@ -136,11 +145,11 @@ final class Cadence {
         } catch (IOException e) { return ""; }
     }
 
-    static void delete(Context c, String lang) {
-        if (lang == null) return;
+    static void delete(Context c, String key) {
+        if (key == null) return;
         synchronized (LOCK) {
             closeEngine();
-            rm(dir(c, lang));
+            rm(voiceDir(c, key));
         }
     }
 
@@ -149,13 +158,14 @@ final class Cadence {
         f.delete();
     }
 
-    static void install(Context c, String lang, ModelStore.Progress pr, boolean[] cancel) throws IOException {
+    static void install(Context c, String key, ModelStore.Progress pr, boolean[] cancel) throws IOException {
+        String lang = langFor(key);
         if (lang == null) throw new IOException("Cadence package is unknown");
         Part[] pack = parts(lang);
-        File d = dir(c, lang);
+        File d = voiceDir(c, key);
         File parent = d.getParentFile();
         if (parent != null) parent.mkdirs();
-        File tmp = new File(parent, lang + ".part");
+        File tmp = new File(parent, key + ".part");
         rm(tmp);
         if (!tmp.mkdirs()) throw new IOException("Could not create the Cadence folder");
         long total = bytesOf(lang), done = 0;
@@ -224,8 +234,8 @@ final class Cadence {
     static void warm(Context c, String voiceId) {
         try {
             String lang = langOf(voiceId);
-            if (lang == null || !installed(c, lang)) return;
-            synchronized (LOCK) { engineFor(c, lang); }
+            if (lang == null || !installed(c, voiceId)) return;
+            synchronized (LOCK) { engineFor(c, voiceId); }
         } catch (Throwable ignore) {}
     }
 
@@ -237,7 +247,9 @@ final class Cadence {
         }
     }
 
-    private static CadenceEngine engineFor(Context c, String lang) throws IOException {
+    private static CadenceEngine engineFor(Context c, String voiceId) throws IOException {
+        String lang = langOf(voiceId);
+        if (lang == null) throw new IOException("Cadence voice is unknown");
         if (engine != null && !lang.equals(loadedLang)) { closeEngine(); }
         if (engine == null) {
             if (!supported()) throw new IOException("Cadence is not available on this device");
@@ -246,7 +258,7 @@ final class Cadence {
             engine = e;
         }
         if (!lang.equals(loadedLang)) {
-            File d = dir(c, lang);
+            File d = voiceDir(c, voiceId);
             if ("ar".equals(lang)) engine.loadArabicFromFile(new File(d, "cadence_hnm_ar.bin"));
             else engine.loadEnglishFromFiles(new File(d, "cadence_hnm.bin"), new File(d, "cadence_hnm_dict.bin"));
             loadedLang = lang;
@@ -272,12 +284,12 @@ final class Cadence {
     static void speak(Context c, Catalog.Voice v, float speed, String text, Offline.Sink sink) throws TtsException {
         String lang = langOf(v.id);
         if (lang == null) throw new TtsException(TtsException.NO_VOICE, "Cadence voice is unknown");
-        if (!installed(c, lang)) throw new TtsException(TtsException.NO_VOICE, "The Cadence package is not installed");
+        if (!installed(c, v.id)) throw new TtsException(TtsException.NO_VOICE, "The Cadence package is not installed");
         synchronized (SPEAK) {
             if (sink.stopped()) return;
             try {
                 synchronized (LOCK) {
-                    CadenceEngine e = engineFor(c, lang);
+                    CadenceEngine e = engineFor(c, v.id);
                     VoiceInfo voice = pick(e, lang, nameOf(v.id), indexOf(v.id));
                     if (voice == null) throw new IOException("The Cadence voice is missing from the library");
                     if (!e.setVoice(voice)) throw new IOException("The Cadence library refused the voice");

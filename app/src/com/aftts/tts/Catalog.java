@@ -500,6 +500,7 @@ public class Catalog {
         catch (Exception ignored) {}
         try (java.io.InputStream in = new android.util.AtomicFile(cache).openRead()) { parseFasih(ctx,readFasih(in)); }
         catch (Exception ignored) {}
+        warmed = true;
     }
 
     private static final Object FASIH_NETWORK=new Object();
@@ -592,7 +593,7 @@ public class Catalog {
         for(FasihFeed.Entry e:byId.values()){
             Voice v=new Voice();v.id="fasih-"+e.id.toLowerCase(java.util.Locale.ROOT);v.name=e.name+(e.ar.isEmpty()||e.name.equals(e.ar)?"":" ("+e.ar+")");
             v.engineName=e.id;v.lang=e.lang;v.engine="RHVoice (Fasih)";v.type=RHVOICE;v.archive=e.data;v.mb=(int)((e.bytes+1048575)/1048576);
-            v.downloadBytes=e.bytes;v.version=e.version;v.pack=e.format;v.sha256=e.sha;v.md5=e.md5;v.sample=e.sample;
+            v.downloadBytes=e.bytes;v.version=e.version;v.pack=e.format;v.sha256=e.sha;v.md5=e.md5;v.sample=null; // Fasih sample links could not be verified as playable, so no button is offered
             v.bilingual=e.bilingual;v.requiresLanguage=e.needs;
             v.note=(e.bilingual?"Arabic + English. ":"")+(e.architecture.isEmpty()?"":"Engine type: "+e.architecture+". ");
             String id=e.id.toLowerCase(java.util.Locale.ROOT);
@@ -609,6 +610,41 @@ public class Catalog {
             if(next==null)ALL.remove(old);else if(next!=old&&idx>=0)ALL.set(idx,next);
         }
         ALL.addAll(newById.values());
+    }
+
+    // ---------- background warm-up ----------
+    // Parsing the catalogs and checking which voices are installed takes long enough to be seen as a
+    // pause when a page opens. Every page is therefore drawn at once with the voices known so far and
+    // refilled by onCatalogReady() when this finishes.
+    private static final Object WARM = new Object();
+    private static boolean warming;
+    private static volatile boolean warmed;
+    private static final java.util.List<Runnable> READY = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** True once the full catalog (built in, Fasih, Tiny-voca, Phonon, imported) has been loaded. */
+    public static boolean warmed() { return warmed; }
+
+    public static void addReadyListener(Runnable r) { if (r != null && !READY.contains(r)) READY.add(r); }
+
+    public static void removeReadyListener(Runnable r) { READY.remove(r); }
+
+    /** Loads the catalog off the UI thread, once per process, then tells the open pages to refill. */
+    public static void warmAsync(android.content.Context ctx) {
+        if (warmed) return;
+        synchronized (WARM) {
+            if (warming || warmed) return;
+            warming = true;
+        }
+        final android.content.Context app = ctx.getApplicationContext();
+        Thread t = new Thread(() -> {
+            try { ensureFasih(app); } catch (Throwable ignore) {}
+            warmed = true;
+            synchronized (WARM) { warming = false; }
+            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            for (final Runnable r : READY) h.post(() -> { try { r.run(); } catch (Throwable ignore) {} });
+        }, "catalog-warm");
+        t.setDaemon(true);
+        t.start();
     }
 
 }
