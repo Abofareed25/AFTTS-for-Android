@@ -46,7 +46,7 @@ The signing key is not in this repository and never will be.
 
 ## Download
 
-The signed APK and its matching source archive are in the v100 release on this repository. If the assets are not attached there, the same two files are on one page: https://gofile.io/d/z16OWTjU
+The signed APK and its matching source archive are in the v100 release on this repository. If the assets are not attached there, the same two files are on one page: https://gofile.io/d/Tjw7FsAo
 
 ## Releases
 
