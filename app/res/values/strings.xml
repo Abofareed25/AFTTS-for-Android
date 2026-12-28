@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AFTTS</string>
+    <string name="app_name">AF TTS</string>
     <string name="switch_lang_desc">Switch the app language</string>
     <string name="src_offline">Offline</string>
     <string name="sec_gemini">Gemini online voices</string>
@@ -38,7 +38,7 @@
     <string name="key_saved">Saved.</string>
     <string name="open_tts_settings">Open Android text-to-speech settings</string>
     <string name="open_accessibility">Open accessibility settings</string>
-    <string name="sample_text">Hello! This is a test of AFTTS.</string>
+    <string name="sample_text">Hello! This is a test of AF TTS.\nمرحباً! هذا اختبار لتطبيق AF TTS.</string>
     <string name="choose_ar">Arabic voice</string>
     <string name="choose_en">English voice</string>
     <string name="label_speaker">Speaker number (0 = first)</string>
@@ -87,9 +87,12 @@
     <string name="rp_level_none">Read no punctuation</string>
     <string name="rp_level_note">With some, full stops, commas and dashes are read only inside a word or address, such as www dot site dot com.</string>
     <string name="percent_fmt">%d percent</string>
-    <string name="act_increase">Increase by 10</string>
-    <string name="act_decrease">Decrease by 10</string>
-    <string name="act_reset">Reset to 100 percent</string>
+    <string name="act_increase">Increase by 5</string>
+    <string name="act_decrease">Decrease by 5</string>
+    <string name="slider_up">Increase %1$s</string>
+    <string name="slider_down">Decrease %1$s</string>
+    <string name="sliders_reset">Reset</string>
+    <string name="act_reset">Reset to 50 percent</string>
     <string name="stopped">Stopped.</string>
     <string name="settings_button_desc">Settings</string>
     <string name="sample_stopped">Sample stopped.</string>
@@ -111,7 +114,7 @@
     <string name="about_heading">Credits and licences</string>
     <string name="about_gpl">Full GPL-3.0 licence text</string>
     <string name="about_cadence">Full Cadence Pulse licence text</string>
-    <string name="about_body">The Fasih voices, the Arabic vowel-mark tools and the speech engine inside AF TTS come from the Fasih project by PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android, licence GPL-3.0) and its voice catalog and voices (github.com/riadassoum/Fasih). Voices are downloaded live from that catalog, so new voices appear here when they are published.\n\nSpeech engine: RHVoice (github.com/RHVoice/RHVoice), a GPL project, with Fasih\'s changes.\nEnglish voice BDL: from RHVoice, CMU licence, recordings from the CMU ARCTIC bdl speaker.\nArabic vowel marks: Barq by PlanetBlindTech (GPL-3.0). Rawi model by TigreGotico (Apache-2.0), fine-tuned by the Fasih project. ONNX Runtime: MIT.\nEach voice keeps the licence and author credit listed in its catalog entry. The voice Nabil is non-commercial use only.\n\nBecause AF Toolbox Pro includes GPL-3.0 code, AF Toolbox Pro is distributed under GPL-3.0 too. Its source code is shipped with the app package, together with the full licence text below. There is no warranty.</string>
+    <string name="about_body">The Fasih voices, the Arabic vowel-mark tools and the speech engine inside AF TTS come from the Fasih project by PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android, licence GPL-3.0) and its voice catalog and voices (github.com/riadassoum/Fasih). Voices are downloaded live from that catalog, so new voices appear here when they are published.\n\nSpeech engine: RHVoice (github.com/RHVoice/RHVoice), a GPL project, with Fasih\'s changes.\nEnglish voice BDL: from RHVoice, CMU licence, recordings from the CMU ARCTIC bdl speaker.\nArabic vowel marks: Barq by PlanetBlindTech (GPL-3.0). Rawi model by TigreGotico (Apache-2.0), fine-tuned by the Fasih project. ONNX Runtime: MIT.\nEach voice keeps the licence and author credit listed in its catalog entry. The voice Nabil is non-commercial use only.\n\nBecause AF TTS includes GPL-3.0 code, AF TTS is distributed under GPL-3.0 too. Its source code is shipped with the app package, together with the full licence text below. There is no warranty.</string>
     <string name="repair_title">Consonant repair</string>
     <string name="repair_note">Applies the Fasih consonant repair patch to the Arabic voices that support it (most non-Premium Arabic voices). It can make some consonants clearer. It is off by default. Changing it rebuilds the voice data in the background, which takes a few seconds per voice.</string>
     <string name="about_voices_heading">Voice licences</string>
