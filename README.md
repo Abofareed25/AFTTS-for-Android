@@ -88,6 +88,3 @@ Each engine and each voice keeps the licence of the person who made it, and the 
 
 Nothing here bundles Apple, Nuance or Microsoft speech material. The voices listed for those engines are the ones already installed on the device, reached through Android's own text-to-speech interface.
 
-## Honest status
-
-The app compiles, and every engine's model was run on a desktop build of the same libraries before it was added, but the published APK has not been listened to on an Android device by the author of this page. Treat it as a build to test, and report what you hear.
