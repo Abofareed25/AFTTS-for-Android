@@ -2,17 +2,17 @@
 
 [English](README.md) | **العربية**
 
-AF TTS محرك تحويل نص إلى كلام لأندرويد، بالعربية والإنجليزية. مش تجربة ولا تطبيق بصوت واحد: بيتركّب كمحرك نطق حقيقي داخل أندرويد، فأي تطبيق بيحكي بيستخدمه، وبيشيل 19 محرك و244 صوت من عنده.
+AF TTS محرك تحويل نص إلى كلام لأندرويد، بالعربية والإنجليزية. مش تجربة ولا تطبيق بصوت واحد: بيتركّب كمحرك نطق حقيقي داخل أندرويد، فأي تطبيق بيحكي بيستخدمه، وبيشيل المحركات مفتوحة المصدر وأصواتها مع بعض.
 
 **هدف التطبيق أن يجمع المحركات مفتوحة المصدر في مكان واحد.** بدل ما تركّب تطبيق مختلف لكل محرك ولكل صوت، بتلاقيها كلها خلف محرك واحد: قائمة أصوات وحدة، وأدوات تحكم وحدة، وقواعد قراءة عربية وحدة، ومحركات جهازك نفسه متاحة من نفس الشاشة.
 
 من صنع **أبو فريد**.
 
-- الحزمة `com.af.tts` · الإصدار V200 (versionCode 111) · أندرويد 7.0 وما فوق
+- الحزمة `com.af.tts` · أندرويد 7.0 وما فوق
 - العربية والإنجليزية، مع صوت أونلاين اختياري (Gemini) إذا حطّيت مفتاحك
 - كل صوت أوفلاين بينزل من جوّا التطبيق، صوت صوت، من الناشر اللي عمله
 
-## الجديد في V200
+## الجديد
 
 **كود التطبيق نفسه صار مكتوب بالكوتلن.** الكوتلن هي لغة الكود الأساسية في هذا التطبيق. والجافا محفوظة للمحركات، لأن الجافا هي اللغة الأصلية اللي انكتبت فيها هالمحركات، وإعادة كتابتها كانت رح تعني لمس كود شغّال من قبل. فشاشات التطبيق وإعداداته ومحرك النطق ومعالجة النص صارت كوتلن، وواجهات المحركات والمكتبات التانية ضلت بلغتها الأصلية الجافا.
 
@@ -44,7 +44,7 @@ AF TTS محرك تحويل نص إلى كلام لأندرويد، بالعرب�
 
 ## أربع طرق للنطق
 
-- **19 محرك مدمج** و244 صوت، بتنزل من جوّا التطبيق من ناشرها وبتشتغل أوفلاين.
+- **المحركات المدمجة** وأصواتها، بتنزل من جوّا التطبيق من ناشرها وبتشتغل أوفلاين.
 - **محركات جهازك.** AF TTS بيعرض محركات النطق التانية المركّبة على الجهاز وبيحكي من خلالها كمان، فالصوت اللي مجهّزه أو دافع ثمنه بيضل متاح من هون.
 - **الدمج بينها.** في تفضيلات القراءة بتقدر تعطي الرموز التعبيرية والأرقام وعلامات الترقيم صوت خاص، من أي محرك، مدمج أو من الجهاز، والنص الأساسي بيضل بصوت تاني. الجملة الوحدة ممكن ينطقها محركين.
 - **الوضع الأونلاين.** حط مفتاح Gemini الخاص فيك والصوت الأونلاين بيحكي فيه. ما في أي مفتاح مضمّن، ولا حاجة لأي مفتاح للأصوات الأوفلاين.
@@ -55,27 +55,27 @@ AF TTS محرك تحويل نص إلى كلام لأندرويد، بالعرب�
 
 ## المحركات ومصدر كل واحد
 
-| المحرك | اللغات | الأصوات | المصدر |
-| --- | --- | --- | --- |
-| Cadence | عربي، إنجليزي | 6 | [notex29/cadence-pulse-android-sdk](https://github.com/notex29/cadence-pulse-android-sdk) |
-| Clarity Synth | عربي | 1 | [riadassoum/ClaritySynth](https://github.com/riadassoum/ClaritySynth) |
-| Coqui | إنجليزي | 3 | [coqui-ai/TTS](https://github.com/coqui-ai/TTS) |
-| eSpeak NG | عربي، إنجليزي | 2 | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) |
+| المحرك | اللغات | المصدر |
+| --- | --- | --- |
+| Cadence | عربي، إنجليزي | [notex29/cadence-pulse-android-sdk](https://github.com/notex29/cadence-pulse-android-sdk) |
+| Clarity Synth | عربي | [riadassoum/ClaritySynth](https://github.com/riadassoum/ClaritySynth) |
+| Coqui | إنجليزي | [coqui-ai/TTS](https://github.com/coqui-ai/TTS) |
+| eSpeak NG | عربي، إنجليزي | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) |
 | Fasih | عربي، إنجليزي | 63 | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) على [RHVoice](https://github.com/RHVoice/RHVoice) |
-| Fasih Neural | عربي | 5 | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) |
-| Kitten | إنجليزي | 3 | [KittenML/kitten-tts](https://github.com/KittenML/kitten-tts) |
-| Kokoro | إنجليزي | 2 | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
-| Matcha | إنجليزي | 1 | [shivammehta25/Matcha-TTS](https://github.com/shivammehta25/Matcha-TTS) |
-| Melo TTS | إنجليزي | 1 | [myshell-ai/MeloTTS](https://github.com/myshell-ai/MeloTTS) |
-| MMS | عربي، إنجليزي | 2 | [facebook/mms-tts-ara](https://huggingface.co/facebook/mms-tts-ara) |
-| Nabra | عربي | 1 | [oddadmix/Nabra-82M-v0.1](https://huggingface.co/oddadmix/Nabra-82M-v0.1) |
-| Phonon | عربي، إنجليزي | 48 | [gradium/phonon-40m-multilingual](https://huggingface.co/gradium/phonon-40m-multilingual) |
-| Piper | عربي، إنجليزي | 44 | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) |
-| PocketTTS | إنجليزي | 1 | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
-| RH Voice | إنجليزي | 9 | [RHVoice/RHVoice](https://github.com/RHVoice/RHVoice) |
-| Supertonic | عربي، إنجليزي | 2 | [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) |
-| Tiny Voca | عربي، إنجليزي | 47 | [n4ze3m/tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) |
-| VITS | إنجليزي | 2 | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| Fasih Neural | عربي | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) |
+| Kitten | إنجليزي | [KittenML/kitten-tts](https://github.com/KittenML/kitten-tts) |
+| Kokoro | إنجليزي | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
+| Matcha | إنجليزي | [shivammehta25/Matcha-TTS](https://github.com/shivammehta25/Matcha-TTS) |
+| Melo TTS | إنجليزي | [myshell-ai/MeloTTS](https://github.com/myshell-ai/MeloTTS) |
+| MMS | عربي، إنجليزي | [facebook/mms-tts-ara](https://huggingface.co/facebook/mms-tts-ara) |
+| Nabra | عربي | [oddadmix/Nabra-82M-v0.1](https://huggingface.co/oddadmix/Nabra-82M-v0.1) |
+| Phonon | عربي، إنجليزي | [gradium/phonon-40m-multilingual](https://huggingface.co/gradium/phonon-40m-multilingual) |
+| Piper | عربي، إنجليزي | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) |
+| PocketTTS | إنجليزي | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| RH Voice | إنجليزي | [RHVoice/RHVoice](https://github.com/RHVoice/RHVoice) |
+| Supertonic | عربي، إنجليزي | [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) |
+| Tiny Voca | عربي، إنجليزي | [n4ze3m/tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) |
+| VITS | إنجليزي | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
 
 محركات ONNX بتشتغل على [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) و[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
 
@@ -88,7 +88,7 @@ AF TTS محرك تحويل نص إلى كلام لأندرويد، بالعرب�
 
 ## الكود
 
-الكود بهذا المستودع: [`app/src`](app/src) كود التطبيق نفسه، كوتلن وجافا مع بعض (86 ملف)، و[`app/res`](app/res) الموارد والنصوص باللغتين، و[`app/AndroidManifest.xml`](app/AndroidManifest.xml) المانيفست، و[`app/compile-only.sh`](app/compile-only.sh) سكربت البناء، و[`LICENSES`](LICENSES) كل رخصة وإشعار بيشيله التطبيق.
+الكود بهذا المستودع: [`app/src`](app/src) كود التطبيق نفسه، كوتلن وجافا مع بعض، و[`app/res`](app/res) الموارد والنصوص باللغتين، و[`app/AndroidManifest.xml`](app/AndroidManifest.xml) المانيفست، و[`app/compile-only.sh`](app/compile-only.sh) سكربت البناء، و[`LICENSES`](LICENSES) كل رخصة وإشعار بيشيله التطبيق.
 
 ## البناء
 

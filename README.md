@@ -2,17 +2,17 @@
 
 **English** | [العربية](README.ar.md)
 
-AF TTS is a text-to-speech engine for Android, in Arabic and English. It is not a demo or a single-voice app: it installs as a real Android TTS engine, so any app that can speak can use it, and it carries 19 engine families and 244 voices of its own.
+AF TTS is a text-to-speech engine for Android, in Arabic and English. It is not a demo or a single-voice app: it installs as a real Android TTS engine, so any app that can speak can use it, and it carries the open-source speech engines and their voices together.
 
 **One place for the open-source engines.** This app exists to bring the open-source speech engines together in one place. Instead of installing a different app for every engine and every voice, you get them all behind one engine: one list of voices, one set of controls, one set of Arabic reading rules, and the engines already on your phone reachable from the same screen.
 
 Made by **Abu Fareed**.
 
-- Package `com.af.tts` · version V200 (versionCode 111) · Android 7.0 and up
+- Package `com.af.tts` · Android 7.0 and up
 - Arabic and English, plus an optional online voice (Gemini) if you add your own API key
 - Every offline voice is downloaded inside the app, one voice at a time, from the publisher that made it
 
-## What is new in V200
+## What is new
 
 **The app's own code is now written in Kotlin.** Kotlin is the main language of this app. Java is kept for the engines, because Java is the language those engines were written in, and rewriting them would mean touching code that already works. So the app's screens, its settings, its speech service and its text handling are Kotlin, and the engine ports and the third-party libraries stay in their original Java.
 
@@ -44,7 +44,7 @@ Made by **Abu Fareed**.
 
 ## Four ways to speak
 
-- **19 built-in engines** with 244 voices, downloaded inside the app from their own publishers and used offline.
+- **The built-in engines**, with their voices, downloaded inside the app from their own publishers and used offline.
 - **The engines already on your device.** AF TTS lists the other text-to-speech engines installed on the phone and speaks through them too, so the voice you already paid for or set up is still reachable from here.
 - **Mixing them.** In the reading preferences you can give the emoji, the numbers and the punctuation their own voice, from any engine, built-in or from the device, while the main text keeps another. One sentence can be read by two engines.
 - **Online mode.** Add your own Gemini API key and the online voice speaks with it. No key is included and none is needed for the offline voices.
@@ -55,27 +55,27 @@ Tap a voice's name and you get its own page: size, language, engine, licence, an
 
 ## Engines and where each one comes from
 
-| Engine | Languages | Voices | Source |
-| --- | --- | --- | --- |
-| Cadence | Arabic, English | 6 | [notex29/cadence-pulse-android-sdk](https://github.com/notex29/cadence-pulse-android-sdk) |
-| Clarity Synth | Arabic | 1 | [riadassoum/ClaritySynth](https://github.com/riadassoum/ClaritySynth) |
-| Coqui | English | 3 | [coqui-ai/TTS](https://github.com/coqui-ai/TTS) |
-| eSpeak NG | Arabic, English | 2 | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) |
+| Engine | Languages | Source |
+| --- | --- | --- |
+| Cadence | Arabic, English | [notex29/cadence-pulse-android-sdk](https://github.com/notex29/cadence-pulse-android-sdk) |
+| Clarity Synth | Arabic | [riadassoum/ClaritySynth](https://github.com/riadassoum/ClaritySynth) |
+| Coqui | English | [coqui-ai/TTS](https://github.com/coqui-ai/TTS) |
+| eSpeak NG | Arabic, English | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) |
 | Fasih | Arabic, English | 63 | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) on [RHVoice](https://github.com/RHVoice/RHVoice) |
-| Fasih Neural | Arabic | 5 | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) |
-| Kitten | English | 3 | [KittenML/kitten-tts](https://github.com/KittenML/kitten-tts) |
-| Kokoro | English | 2 | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
-| Matcha | English | 1 | [shivammehta25/Matcha-TTS](https://github.com/shivammehta25/Matcha-TTS) |
-| Melo TTS | English | 1 | [myshell-ai/MeloTTS](https://github.com/myshell-ai/MeloTTS) |
-| MMS | Arabic, English | 2 | [facebook/mms-tts-ara](https://huggingface.co/facebook/mms-tts-ara) |
-| Nabra | Arabic | 1 | [oddadmix/Nabra-82M-v0.1](https://huggingface.co/oddadmix/Nabra-82M-v0.1) |
-| Phonon | Arabic, English | 48 | [gradium/phonon-40m-multilingual](https://huggingface.co/gradium/phonon-40m-multilingual) |
-| Piper | Arabic, English | 44 | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) |
-| PocketTTS | English | 1 | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
-| RH Voice | English | 9 | [RHVoice/RHVoice](https://github.com/RHVoice/RHVoice) |
-| Supertonic | Arabic, English | 2 | [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) |
-| Tiny Voca | Arabic, English | 47 | [n4ze3m/tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) |
-| VITS | English | 2 | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| Fasih Neural | Arabic | [PlanetBlindTech/Fasih-Android](https://github.com/PlanetBlindTech/Fasih-Android) |
+| Kitten | English | [KittenML/kitten-tts](https://github.com/KittenML/kitten-tts) |
+| Kokoro | English | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
+| Matcha | English | [shivammehta25/Matcha-TTS](https://github.com/shivammehta25/Matcha-TTS) |
+| Melo TTS | English | [myshell-ai/MeloTTS](https://github.com/myshell-ai/MeloTTS) |
+| MMS | Arabic, English | [facebook/mms-tts-ara](https://huggingface.co/facebook/mms-tts-ara) |
+| Nabra | Arabic | [oddadmix/Nabra-82M-v0.1](https://huggingface.co/oddadmix/Nabra-82M-v0.1) |
+| Phonon | Arabic, English | [gradium/phonon-40m-multilingual](https://huggingface.co/gradium/phonon-40m-multilingual) |
+| Piper | Arabic, English | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) |
+| PocketTTS | English | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| RH Voice | English | [RHVoice/RHVoice](https://github.com/RHVoice/RHVoice) |
+| Supertonic | Arabic, English | [Supertone/supertonic-3](https://huggingface.co/Supertone/supertonic-3) |
+| Tiny Voca | Arabic, English | [n4ze3m/tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) |
+| VITS | English | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
 
 The ONNX engines run on [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
 
@@ -88,7 +88,7 @@ The ONNX engines run on [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Ap
 
 ## Code
 
-The source is in this repository: [`app/src`](app/src) is the app's own code, Kotlin and Java together (86 files), [`app/res`](app/res) the resources and strings in both languages, [`app/AndroidManifest.xml`](app/AndroidManifest.xml) the manifest, [`app/compile-only.sh`](app/compile-only.sh) the build script, and [`LICENSES`](LICENSES) every licence and notice the app ships.
+The source is in this repository: [`app/src`](app/src) is the app's own code, Kotlin and Java together, [`app/res`](app/res) the resources and strings in both languages, [`app/AndroidManifest.xml`](app/AndroidManifest.xml) the manifest, [`app/compile-only.sh`](app/compile-only.sh) the build script, and [`LICENSES`](LICENSES) every licence and notice the app ships.
 
 ## Building
 
