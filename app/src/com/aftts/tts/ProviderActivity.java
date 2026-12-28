@@ -46,9 +46,8 @@ public class ProviderActivity extends Base {
         public void onSampleState(String voiceId) { updateAllListen(); }
         public void onSampleMessage(String text) { postMsg(text); }
         public void onSampleBroken(String voiceId) {
-            Prefs.markSampleBroken(p, voiceId);
-            Button lb = rowListen.get(voiceId);
-            if (lb != null) lb.setVisibility(android.view.View.GONE);
+            // The voice keeps its Listen button: the message says what went wrong, and the next try
+            // may well work. Hiding it for good is what made buttons disappear before.
         }
     };
 
@@ -241,9 +240,10 @@ public class ProviderActivity extends Base {
         row.addView(b);
         rowBtn.put(v.id, b);
 
-        if (v.sample != null && !Prefs.sampleBroken(p, v.id)) {
-            // only voices with a published sample get a Listen button in the list
+        if (SamplePlayer.canPlay(this, v)) {
+            // a published sample, or an installed voice that can say a greeting of its own
             Button lb = small(getString(R.string.listen));
+            lb.setContentDescription(getString(R.string.listen) + ", " + v.name);
             lb.setOnClickListener(x -> listenClick(v));
             row.addView(lb);
             rowListen.put(v.id, lb);
@@ -346,9 +346,19 @@ public class ProviderActivity extends Base {
 
     private void updateRowListen(String id) {
         Button lb = rowListen.get(id);
-        if (lb == null) return;
         Catalog.Voice v = byId.get(id);
         RowState s = state.get(id);
+        if (lb == null) {
+            // A voice that has no published sample gets its Listen button the moment it is installed,
+            // in the same place as the others, without leaving the screen.
+            if (v == null || !SamplePlayer.canPlay(this, v)) return;
+            TextView name = rowName.get(id);
+            if (name == null || !(name.getParent() instanceof android.view.ViewGroup)) return;
+            lb = small(getString(R.string.listen));
+            lb.setOnClickListener(x -> listenClick(v));
+            ((android.view.ViewGroup) name.getParent()).addView(lb);
+            rowListen.put(id, lb);
+        }
         lb.setText(SamplePlayer.isBusy(id) ? R.string.stop : R.string.listen);
         lb.setEnabled(v != null && (v.sample != null || (s != null && s.installed)));
         lb.setContentDescription(lb.getText() + ", " + (v == null ? "" : v.name));

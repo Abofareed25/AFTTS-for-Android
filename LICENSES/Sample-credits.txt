@@ -1,0 +1,42 @@
+AF TTS - voice samples and their credits
+
+The short Listen clips that ship inside the app, and the ones it plays from the publisher's
+server, come from these places. Each is credited to the project that published or produced it.
+
+Piper voices (Kareem, Amy, Lessac, Ryan, Joe, HFC, LJSpeech, LibriTTS, Alba, Jenny, VCTK,
+Kristin, Norman, John, Bryce, Kathleen, Sam, Cori, Aru, Northern English Male, Reza Ibrahim,
+Southern English Female, CMU Arctic, L2-ARCTIC, Semaine, Alan, Danny, Kusal, GLaDOS,
+Sweetbbak Amy, the Emirati voice)
+  Model and sample files: rhasspy/piper-voices, https://huggingface.co/rhasspy/piper-voices
+  Each voice keeps the licence of the dataset it was trained on, as shown on the voice's page
+  in the app. The Emirati voice sample is from the Piper Hub sample set,
+  https://huggingface.co/datasets/fox3000foxy/piper-samples
+
+Kokoro, KittenTTS, Nabra, Supertonic, VITS (LJSpeech, VCTK), Matcha, MMS English
+  Sample recordings published by the sherpa-onnx project for those exact models,
+  https://k2-fsa.github.io/sherpa/onnx/tts/ and https://github.com/k2-fsa/sherpa-onnx
+  (Apache-2.0). The Kokoro Maple clips are from the Ditto voice gallery,
+  https://ditto.audio/voices/kokoro-af-maple
+
+Coqui VITS (LJSpeech, VCTK)
+  Sample recordings made with those models, published by the OpenTTS sample gallery,
+  https://synesthesiam.github.io/opentts/
+
+MeloTTS English
+  MyShell's own English demo clip, https://github.com/myshell-ai/MeloTTS (MIT).
+
+Cadence (Tariq, Layla, Daniel, Claire and the two legacy voices)
+  Demonstration clips that travel with the Cadence Pulse SDK, redistributed unmodified with
+  attribution under the Cadence Pulse licence (see Cadence-Pulse-LICENSE.txt).
+
+Fasih and RH Voice voices
+  Samples published by the voice publishers in their own catalogues; each voice's page in the
+  app names its publisher and licence.
+
+Recorded for AF TTS with the voice itself (no publisher sample exists)
+  MMS Arabic - Meta MMS, CC BY-NC 4.0, https://huggingface.co/facebook/mms-tts-ara
+  PocketTTS English - Kyutai PocketTTS, CC BY 4.0, https://huggingface.co/kyutai/pocket-tts
+  eSpeak Arabic and English - eSpeak NG 1.52, GPL-3.0, https://github.com/espeak-ng/espeak-ng
+
+Voices with no clip at all are marked as such in the app; their Listen button speaks a short
+greeting with the voice once it is installed.

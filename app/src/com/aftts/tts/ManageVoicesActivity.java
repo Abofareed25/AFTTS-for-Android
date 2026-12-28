@@ -158,8 +158,8 @@ public class ManageVoicesActivity extends Base {
         nameBtn.setOnClickListener(x -> openVoice(v));
 
         Button listen = null;
-        if (v.sample != null && !Prefs.sampleBroken(p, v.id)) {
-            // Listen only where the voice publishes a sample that plays; nothing else gets the button
+        if (SamplePlayer.canPlay(this, v)) {
+            // Listen wherever a sample can actually play: a published one, or the voice's own greeting
             listen = smallButton(getString(R.string.listen));
             listen.setOnClickListener(x -> preview.toggle(v));
             listens.put(v.id, listen);

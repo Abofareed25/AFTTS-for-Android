@@ -113,7 +113,7 @@ public class ModelStore {
         if (FasihNeural.id(id)) return FasihNeural.installed(c,FasihNeural.packOf(id));
         if (Phonon.id(id)) return Phonon.installed(c,id);
         if (TinyVoca.id(id)) return TinyVoca.installed(c,id);
-        if (id.startsWith("espeak-")) return Espeak.installed(c); // bundled engine, enabled from the eSpeak screen
+        if (id.startsWith("espeak-")) return Espeak.installed(c, id.substring("espeak-".length())); // bundled data, one state per voice
         return new File(dir(c, id), ".ok").exists();
     }
 
@@ -131,7 +131,7 @@ public class ModelStore {
         if (FasihNeural.id(id)) { FasihNeural.delete(c,FasihNeural.packOf(id));return; }
         if (Phonon.id(id)) { Phonon.delete(c,id);return; }
         if (TinyVoca.id(id)) { TinyVoca.delete(c,id);return; }
-        if (id.startsWith("espeak-")) { Espeak.uninstallData(c); return; }
+        if (id.startsWith("espeak-")) { Espeak.uninstallData(c, id.substring("espeak-".length())); return; }
         if(VoiceImport.imported(id)){VoiceImport.remove(c,id);return;}
         File item=dir(c,id);rm(item);if(item.exists())throw new IllegalStateException("Could not remove voice files");
         if(id.startsWith("fasih-")) Rhvoice.invalidate();
@@ -179,10 +179,11 @@ public class ModelStore {
         if (v.type == Catalog.RHVOICE) { installFasih(c, v, pr, cancel); return; }
         if (v.type == Catalog.ESPEAK) { // bundled data: no network, just extract and verify the engine starts
             pr.on("unpack", 0, -1);
-            Espeak.installData(c);
+            String lang = v.id.substring("espeak-".length());
+            Espeak.installData(c, lang);
             java.util.Set<String> ls = Espeak.languages(c);
             if (ls == null || ls.isEmpty()) {
-                Espeak.uninstallData(c);
+                Espeak.uninstallData(c, lang);
                 throw new IOException("eSpeak engine failed to start; see the status line on the eSpeak screen (logcat tag AFTTS)");
             }
             return;

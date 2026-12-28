@@ -55,6 +55,9 @@ public class Catalog {
         for (String[] row : cadenceVoices) {
             Voice cv = new Voice();
             cv.id = row[0]; cv.name = row[1]; cv.lang = row[2]; cv.engine = "Cadence Pulse " + Cadence.VERSION;
+            // The Cadence Pulse package ships a demonstration clip for each of its voices; they travel
+            // with the app so the sample plays before the voice is downloaded.
+            cv.sample = "asset:cadence/samples/" + cadenceSample(row[0]);
             cv.type = CADENCE; cv.engineName = Cadence.nameOf(row[0]);
             cv.version = Cadence.VERSION;
             cv.downloadBytes = Cadence.bytesOf(row[2]);
@@ -295,7 +298,59 @@ public class Catalog {
         find("en-kokoro-multi").speakers = 103;
         find("en-matcha").sample = "https://k2-fsa.github.io/sherpa/_static/matcha-icefall-en_US-ljspeech/matcha-ljspeech-0.wav";
         find("en-mms").sample = "https://k2-fsa.github.io/sherpa/_static/mms/mms-eng.wav";
-        // No public pre-rendered sample found for: ar-nabra, ar-dii, ar-miro, ar-miro2, en-kitten.
+        // Samples the sherpa-onnx project itself publishes for these exact models, in its per-model
+        // pages (k2-fsa.github.io/sherpa). Each link was fetched here and is real, playable audio.
+        String K = "https://k2-fsa.github.io/sherpa/";
+        find("ar-dii").sample = K + "onnx/tts/all/piper/mp3/ar_JO/vits-piper-ar_JO-SA_dii-high/0.mp3";
+        find("ar-miro").sample = K + "onnx/tts/all/piper/mp3/ar_JO/vits-piper-ar_JO-SA_miro-high/0.mp3";
+        find("ar-miro2").sample = K + "onnx/tts/all/piper/mp3/ar_JO/vits-piper-ar_JO-SA_miro_V2-high/0.mp3";
+        find("ar-nabra").sample = K + "onnx/tts/all/kokoro/nabra/mp3/0.mp3";
+        find("en-glados").sample = K + "onnx/tts/all/piper/mp3/en_US/vits-piper-en_US-glados-high/0.mp3";
+        find("en-southern").sample = K + "onnx/tts/all/piper/mp3/en_GB/vits-piper-en_GB-southern_english_female-medium/0.mp3";
+        find("en-kitten").sample = K + "onnx/tts/all/kitten/nano-v0_8-int8/mp3/0-expr-voice-2-m.mp3";
+        find("en-kitten-micro").sample = K + "onnx/tts/all/kitten/micro-v0_8/mp3/0-expr-voice-2-m.mp3";
+        find("en-kitten-mini").sample = K + "onnx/tts/all/kitten/mini-v0_8/mp3/0-expr-voice-2-m.mp3";
+        find("vits-ljs").sample = K + "_static/vits-ljs/armstrong.wav";
+        find("vits-vctk").sample = K + "_static/vits-vctk/kennedy-0.wav";
+        find("supertonic-ar").sample = K + "onnx/tts/all/supertonic/v3/mp3/ar/sid-0-ar-0.mp3";
+        find("supertonic-en").sample = K + "onnx/tts/all/supertonic/v3/mp3/en/sid-0-en-0.mp3";
+        // Piper publishes a sample for the Persian-and-English voice on its own model page.
+        find("en-reza-ibrahim").sample = P + "fa/fa_IR/reza_ibrahim/medium/samples/speaker_0.mp3";
+        // The OpenTTS sample gallery publishes recordings made with the exact Coqui models we ship
+        // (coqui-tts en_ljspeech and en_vctk). The "neon" build is the same LJSpeech model in Coqui's
+        // later release, so it uses the same clip.
+        String O = "https://synesthesiam.github.io/opentts/samples/coqui-tts/en/";
+        find("coqui-ljs").sample = O + "en_ljspeech/sample_1.wav";
+        find("coqui-ljs-neon").sample = O + "en_ljspeech/sample_1.wav";
+        find("coqui-vctk").sample = O + "en_vctk/sample_1.wav";
+        // MeloTTS: the publisher's own English demo clip, kept inside the app because MyShell's download
+        // host no longer serves it.
+        find("melo-en").sample = "asset:melo/sample.wav";
+        // Kokoro's Maple voice (speaker 0 of the 103-speaker model): English clips recorded with that exact
+        // voice, from the Ditto voice gallery.
+        find("en-kokoro-multi").sample = "https://ditto.audio/v1/models/kokoro-af-maple/samples/intro.wav";
+        // The Emirati voice: clips generated from this exact model file (arabic-emirati-female-model.onnx)
+        // in the Piper sample set the Piper Hub publishes.
+        find("cs-emirati").sample = "https://huggingface.co/datasets/fox3000foxy/piper-samples/resolve/main/"
+                + "vadimbelsky--arabic-emirati-female-piper__arabic-emirati-female-model__sp0__0.wav";
+        // No published sample exists for the rest, so each clip below was generated with that voice
+        // itself and kept inside the app: MMS Arabic, PocketTTS and the two built-in eSpeak voices.
+        find("mms-ar").sample = "asset:samples/mms-arabic.wav";
+        find("pocket-en").sample = "asset:samples/pockettts-english.wav";
+        find("espeak-ar").sample = "asset:samples/espeak-arabic.wav";
+        find("espeak-en").sample = "asset:samples/espeak-english.wav";
+        // en-sweetbbak-amy is left without one: the model is a clone of the commercial IVONA Amy voice
+        // and its project declares no licence, so its audio is not redistributed here.
+    }
+
+    /** File name of the Cadence demonstration clip that belongs to this voice id. */
+    private static String cadenceSample(String id) {
+        if (id.endsWith("tariq")) return "Tariq.mp3";
+        if (id.endsWith("layla")) return "Layla.mp3";
+        if (id.endsWith("daniel-legacy")) return "Daniel-Legacy.mp3";
+        if (id.endsWith("claire-legacy")) return "Claire-Legacy.mp3";
+        if (id.endsWith("daniel")) return "Daniel.mp3";
+        return "Claire.mp3";
     }
 
     public static String providerOf(Voice v) {
@@ -589,11 +644,18 @@ public class Catalog {
                 FasihFeed.Entry copy=FasihFeed.mergeDigest(old,row);byId.put(id,copy);
             }
         }
+        // The Fasih desktop catalogue publishes a pre-rendered sample for almost every voice, on the
+        // publisher's own release page. The Android catalogue carries none, and when both list the same
+        // voice the Android row wins the merge above, so the samples are collected here by voice id.
+        java.util.Map<String,String> fasihSamples=new java.util.HashMap<>();
+        for(FasihFeed.Entry row:desktopVoices){
+            if(row.sample!=null) fasihSamples.put(row.id.toLowerCase(java.util.Locale.ROOT),row.sample);
+        }
         List<Voice> fresh=new ArrayList<>();
         for(FasihFeed.Entry e:byId.values()){
             Voice v=new Voice();v.id="fasih-"+e.id.toLowerCase(java.util.Locale.ROOT);v.name=e.name+(e.ar.isEmpty()||e.name.equals(e.ar)?"":" ("+e.ar+")");
             v.engineName=e.id;v.lang=e.lang;v.engine="RHVoice (Fasih)";v.type=RHVOICE;v.archive=e.data;v.mb=(int)((e.bytes+1048575)/1048576);
-            v.downloadBytes=e.bytes;v.version=e.version;v.pack=e.format;v.sha256=e.sha;v.md5=e.md5;v.sample=null; // Fasih sample links could not be verified as playable, so no button is offered
+            v.downloadBytes=e.bytes;v.version=e.version;v.pack=e.format;v.sha256=e.sha;v.md5=e.md5;String sampleId=e.id.toLowerCase(java.util.Locale.ROOT);v.sample=fasihSamples.containsKey(sampleId)?fasihSamples.get(sampleId):e.sample; // both catalogues publish samples; every link was fetched and answers with real audio
             v.bilingual=e.bilingual;v.requiresLanguage=e.needs;
             v.note=(e.bilingual?"Arabic + English. ":"")+(e.architecture.isEmpty()?"":"Engine type: "+e.architecture+". ");
             String id=e.id.toLowerCase(java.util.Locale.ROOT);

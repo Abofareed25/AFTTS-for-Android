@@ -22,8 +22,7 @@ public class VoiceActivity extends Base {
             play.setText(SamplePlayer.isBusy(v.id) ? R.string.stop : R.string.play_sample);
         }
         public void onSampleBroken(String voiceId) {
-            Prefs.markSampleBroken(p, voiceId);
-            if (play != null) play.setVisibility(android.view.View.GONE);
+            // keep the button: the status line already says why it failed
         }
         public void onSampleMessage(String text) {
             if (statusLine != null && !running) flashSay(statusLine, text); else say(text);
@@ -101,7 +100,8 @@ public class VoiceActivity extends Base {
         ll.addView(action);
 
         play = button(getString(R.string.play_sample));
-        play.setVisibility(v.sample != null && !Prefs.sampleBroken(p, v.id) ? android.view.View.VISIBLE : android.view.View.GONE);
+        play.setContentDescription(getString(R.string.play_sample) + ", " + v.name);
+        play.setVisibility(SamplePlayer.canPlay(this, v) ? android.view.View.VISIBLE : android.view.View.GONE);
         play.setOnClickListener(x -> SamplePlayer.toggle(getApplicationContext(), v, sampleHost));
         ll.addView(play);
 
@@ -131,7 +131,7 @@ public class VoiceActivity extends Base {
                 }
                 if (play != null) {
                     // Play sample only where the publisher has a sample; nothing else here plays
-                    boolean canPlay = v.sample != null && !Prefs.sampleBroken(p, v.id);
+                    boolean canPlay = SamplePlayer.canPlay(VoiceActivity.this, v);
                     play.setVisibility(canPlay ? android.view.View.VISIBLE : android.view.View.GONE);
                     play.setEnabled(canPlay);
                 }

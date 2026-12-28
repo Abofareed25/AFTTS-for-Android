@@ -54,27 +54,60 @@ public class Espeak {
 
     public static File dataDir(Context c) { return new File(c.getFilesDir(), "espeak"); }
 
-    /** The eSpeak voices share one engine and one data set; this marker is their installed state. */
-    public static boolean installed(Context c) { return new File(dataDir(c), ".installed").exists(); }
+    /**
+     * The eSpeak voices share one engine and one set of data files, but each voice keeps its own
+     * installed state, so installing or deleting Arabic never touches English and the other way round.
+     */
+    public static boolean installed(Context c) { return installed(c, null); }
 
-    /** The "download" for the built-in eSpeak voices: extract the bundled data and mark it installed. */
-    public static synchronized void installData(Context c) throws IOException {
+    /** Whether this eSpeak voice (ar, en, ...) is installed; the data behind it is shared. */
+    public static synchronized boolean installed(Context c, String lang) {
         File root = dataDir(c);
-        new File(root, ".installed").delete();
-        new File(root, ".espeak-v1").delete();
-        deleteTree(new File(root, "espeak-ng-data"));
-        copyAssets(c, "espeak-ng-data", new File(root, "espeak-ng-data"));
+        if (!root.isDirectory()) return false;
+        if (lang == null) return anyVoice(root) || new File(root, ".installed").exists();
+        migrateSharedMarker(root);
+        return new File(root, ".installed-" + lang).exists();
+    }
+
+    private static boolean anyVoice(File root) {
+        File[] kids = root.listFiles();
+        if (kids != null) for (File f : kids) if (f.getName().startsWith(".installed-")) return true;
+        return false;
+    }
+
+    /** Builds from before the split had one marker for every voice: keep both voices as they were. */
+    private static void migrateSharedMarker(File root) {
+        File old = new File(root, ".installed");
+        if (!old.exists()) return;
+        try {
+            new File(root, ".installed-ar").createNewFile();
+            new File(root, ".installed-en").createNewFile();
+            old.delete();
+        } catch (IOException ignore) {}
+    }
+
+    /** The "download" for a built-in eSpeak voice: extract the bundled data once and mark this voice. */
+    public static synchronized void installData(Context c, String lang) throws IOException {
+        File root = dataDir(c);
         root.mkdirs();
-        new File(root, ".espeak-v1").createNewFile();
-        new File(root, ".installed").createNewFile();
+        migrateSharedMarker(root);
+        File stamp = new File(root, ".espeak-v1");
+        if (!stamp.exists() || !new File(root, "espeak-ng-data").isDirectory()) {
+            deleteTree(new File(root, "espeak-ng-data"));
+            copyAssets(c, "espeak-ng-data", new File(root, "espeak-ng-data"));
+            stamp.createNewFile();
+        }
+        new File(root, ".installed-" + lang).createNewFile();
         ready = false;
         langs = null;
     }
 
-    /** The "delete" for the built-in eSpeak voices: engine off (until re-installed) and data removed. */
-    public static synchronized void uninstallData(Context c) {
-        if (TinyVoca.englishInstalled(c)) { new File(dataDir(c), ".installed").delete(); }
-        else { deleteTree(dataDir(c)); ready = false; }
+    /** The "delete" for one eSpeak voice: its own state goes; the shared data stays while any voice uses it. */
+    public static synchronized void uninstallData(Context c, String lang) {
+        File root = dataDir(c);
+        migrateSharedMarker(root);
+        new File(root, ".installed-" + lang).delete();
+        if (!anyVoice(root) && !TinyVoca.englishInstalled(c)) { deleteTree(root); ready = false; }
         langs = null;
     }
 

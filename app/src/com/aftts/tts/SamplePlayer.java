@@ -33,6 +33,17 @@ final class SamplePlayer {
         return v != null && (v.sample != null || synthesizes(v));
     }
 
+    /**
+     * Whether the button belongs on this voice at all: a published sample, or a greeting the engine
+     * itself can say once the voice is installed. Nothing else gets a button, and a voice that failed
+     * once keeps its button: a failure is usually the network, not the voice.
+     */
+    static boolean canPlay(Context c, Catalog.Voice v) {
+        if (v == null) return false;
+        if (v.sample != null) return true;
+        return synthesizes(v) && ModelStore.installed(c, v.id);
+    }
+
     /** Every offline voice in the app can say a greeting once it is installed. */
     private static boolean synthesizes(Catalog.Voice v) {
         return v.type == Catalog.TINYVOCA || v.type == Catalog.RHVOICE || v.type == Catalog.PHONON
