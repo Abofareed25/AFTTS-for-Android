@@ -1,4 +1,4 @@
-# AF TTS
+# AFTTS، أفضل محرك نطق مفتوح المصدر
 
 [English](README.md) | **العربية**
 

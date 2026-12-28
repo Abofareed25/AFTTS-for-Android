@@ -1,4 +1,4 @@
-# AF TTS
+# AFTTS, the ultimate open source TTS
 
 **English** | [العربية](README.ar.md)
 
