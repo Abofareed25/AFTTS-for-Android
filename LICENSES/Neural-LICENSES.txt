@@ -1,0 +1,50 @@
+Fasih neural voices in AF TTS (Fasih 1.2)
+
+Engine: "Fasih Neural", a C++17 engine by PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android,
+native/neural), GNU General Public License version 3 or later. Its English text part is eSpeak NG 1.52.0,
+also GPL-3.0-or-later. The corresponding source is supplied with this app's source archive.
+
+Vocoder: Vocos 22.05 kHz by the Language Technologies Unit of the Barcelona Supercomputing Center
+(huggingface.co/BSC-LT/vocos-mel-22khz), converted to the engine's format by Fasih. Apache License 2.0.
+
+Khaled (Arabic): voice by Riad Assoum (github.com/riadassoum/Fasih), converted by Fasih from his ONNX model.
+
+Mixer TTS voices: Nawwar, Qais, Ruqayya, Zainab. Model by nipponjo (github.com/nipponjo/tts_arabic),
+converted by Fasih. NON-COMMERCIAL USE ONLY: the model is under Creative Commons
+Attribution-NonCommercial 4.0, and three of the training voices were made with Coqui XTTS-v2 under the
+Coqui Public Model License 1.0.0. One training voice is the Arabic Speech Corpus by Nawar Halabi,
+CC BY 4.0; the reading rules are adapted from Arabic-Phonetiser by Nawar Halabi, CC BY-NC 4.0.
+Model graph based on NVIDIA NeMo (Apache-2.0, BSD-3-Clause).
+
+Linda (English) is not included: Fasih states that the author published no licence for that model's
+weights and that all rights remain with him.
+
+أصوات فصيح العصبية في AF TTS (فصيح 1.2)
+
+المحرّك: محرّك فصيح العصبي بلغة ++C من PlanetBlindTech، برخصة GPL-3.0 أو أحدث، وجزء النص الإنجليزي منه
+من eSpeak NG 1.52.0 بالرخصة نفسها، وسورسه المطابق مرفق مع سورس التطبيق.
+المشوّب الصوتي: Vocos بتردد 22.05 كيلوهرتز من وحدة تقنيات اللغة في مركز برشلونة للحوسبة الفائقة،
+برخصة Apache 2.0.
+خالد (عربي): صوت للأستاذ رياض أسوم، حوّلته فصيح من نموذجه الأصلي.
+أصوات Mixer: نوّار وقيس ورقيّة وزينب، من نموذج nipponjo، للاستخدام غير التجاري فقط: النموذج برخصة
+CC BY-NC 4.0، وثلاثة من أصوات التدريب أُنشئت بـ Coqui XTTS-v2 تحت رخصة CPML.
+ليندا (إنجليزي) غير مضمّنة: فصيح تذكر أن صاحب النموذج لم ينشر ترخيصًا لأوزانه وأن الحقوق كلها له.
+
+RHVoice engine and Fasih's Arabic data
+
+The RHVoice engine in this app (libRHVoice_jni.so) is the build shipped with Fasih 1.2 by
+PlanetBlindTech: RHVoice at commit 60c82fb0aedb8daedbd8f2496c73aefc0740d4c2 with the Fasih project's
+world-vocoder and bad-word patches, plus its Arabic language data (Arabic_fasih) and the fixed-word
+table (ar_fixed.tsv). RHVoice is free software: the engine is distributed under the GNU Lesser General
+Public License, version 2.1 or later, and the Fasih additions under the GNU General Public License,
+version 3 or later. The corresponding sources are public: RHVoice at github.com/RHVoice/RHVoice at the
+commit above, and the Fasih patches and data at github.com/PlanetBlindTech/Fasih-Android. The patches,
+the base commit and the fixed-word table are also included in this app's source archive.
+
+أصوات RHVoice وبيانات فصيح العربية
+
+محرّك RHVoice في هذا التطبيق هو البناء الذي تشحنه فصيح 1.2: RHVoice عند الإصدار
+60c82fb0aedb8daedbd8f2496c73aefc0740d4c2 مع تعديلات فصيح للمشوّب الصوتي والكلمات، ومع بيانات اللغة
+العربية (Arabic_fasih) وجدول الكلمات المثبّتة (ar_fixed.tsv). RHVoice برنامج حرّ: المحرّك بترخيص
+LGPL الإصدار 2.1 أو أحدث، وإضافات فصيح بترخيص GPL الإصدار 3 أو أحدث. السورس المطابق متاح علنًا في
+مستودع RHVoice عند الإصدار المذكور، وفي مستودع فصيح، والتعديلات والجدول مرفقة أيضًا مع سورس التطبيق.

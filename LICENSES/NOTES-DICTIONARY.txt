@@ -1,0 +1,3 @@
+Android 1.1 default/emoji datasets: https://github.com/PlanetBlindTech/Fasih-Android/tree/v1.1/app/src/main/assets/Dictionaries
+Desktop supplemental rows: https://github.com/riadassoum/Fasih/tree/v3.2/addon_src/pbt/Dictionaries
+Shared keys keep the Android pronunciation.
