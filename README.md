@@ -68,7 +68,6 @@ The ONNX engines run on [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Ap
 
 The source is in this repository: [`app/src`](app/src) is the Java source (86 files), [`app/res`](app/res) the resources and strings in both languages, [`app/AndroidManifest.xml`](app/AndroidManifest.xml) the manifest, [`app/compile-only.sh`](app/compile-only.sh) the build script, and [`LICENSES`](LICENSES) every licence and notice the app ships.
 
-The signed APK is attached to the [v100 release](../../releases/tag/v100). The source for that exact build is this repository at the v100 tag, which GitHub also serves as its own source archive.
 
 ## Building
 
