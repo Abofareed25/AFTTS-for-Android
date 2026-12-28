@@ -15,6 +15,8 @@ class AboutActivity : Base() {
         val ll = page(sv)
         addBack(ll)
         ll.addView(heading(getString(R.string.about_title)))
+        ll.addView(section(getString(R.string.about_thanks_heading)))
+        ll.addView(text(getString(R.string.about_thanks_body), 16, 4))
         ll.addView(section(getString(R.string.about_heading)))
         ll.addView(text(getString(R.string.about_body), 16, 4))
         ll.addView(text(getString(R.string.fasih_components), 15, 6))
@@ -44,6 +46,12 @@ class AboutActivity : Base() {
             ll.addView(text(readAsset("licenses/Cadence-Pulse-LICENSE.txt", "https://github.com/notex29/cadence-pulse-android-sdk"), 14, 4))
         }
         ll.addView(cad)
+        val smp = button(getString(R.string.about_samples))
+        smp.setOnClickListener {
+            smp.isEnabled = false
+            ll.addView(text(readAsset("licenses/Sample-credits.txt", "https://github.com/Abofareed25/AFTTS-for-Android"), 14, 4))
+        }
+        ll.addView(smp)
         setContentView(sv[0])
         title = getString(R.string.about_title)
     }

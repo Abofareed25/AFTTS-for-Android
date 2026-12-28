@@ -112,6 +112,9 @@
     <string name="about_title">حول الأصوات</string>
     <string name="about_btn">حول الأصوات</string>
     <string name="about_heading">الشكر والتراخيص</string>
+    <string name="about_thanks_heading">شكراً</string>
+    <string name="about_thanks_body">يقوم AF TTS على عمل من صنعوا هذه الأصوات وسمحوا لغيرهم باستخدامها. الشكر لـ Planet BlindTech ومشروع فصيح، ولـ RHVoice، ولمشروع أصوات Piper ولكل من درّب صوتاً من Piper وشاركه، ولمشروع sherpa-onnx وفريق k2-fsa، ولـ hexgrad عن Kokoro، ولـ KittenML، ولمؤلفي Nabra، ولـ Supertone عن Supertonic، ولـ Meta عن MMS، ولـ Kyutai عن PocketTTS، ولـ MyShell عن MeloTTS، ولـ Coqui، ولـ Jumping Fridge وCadence Pulse SDK، ولمعرض أصوات Ditto، ولطقم عينات Piper Hub وOpenTTS عن تسجيلات العينات، ولـ eSpeak NG، ولكل من سجّل الصوت الذي تعلّمت منه هذه الأصوات. أسماؤهم وعناوينهم مذكورة مع رخصة كل صوت أدناه، وفي شكر العينات.</string>
+    <string name="about_samples">شكر العينات ومصادرها</string>
     <string name="about_gpl">نص رخصة GPL-3.0 الكامل</string>
     <string name="about_cadence">نص رخصة Cadence Pulse الكامل</string>
     <string name="about_body">أصوات فصيح وأدوات التشكيل ومحرك الكلام داخل AF TTS مأخوذة من مشروع فصيح من PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android، رخصة GPL-3.0) ومن كتالوج الأصوات والأصوات في github.com/riadassoum/Fasih. تُنزَّل الأصوات مباشرة من هذا الكتالوج، فتظهر الأصوات الجديدة هنا عند نشرها.\n\nمحرك الكلام: RHVoice (github.com/RHVoice/RHVoice)، مشروع GPL، مع تعديلات فصيح.\nالصوت الإنجليزي BDL: من RHVoice، رخصة CMU، والتسجيلات من متحدث bdl في CMU ARCTIC.\nالتشكيل: برق من PlanetBlindTech (GPL-3.0). نموذج الراوي من TigreGotico (Apache-2.0)، ومحسّن من مشروع فصيح. ONNX Runtime: رخصة MIT.\nكل صوت يحتفظ برخصته وذكر صاحبه كما في بطاقته في الكتالوج. صوت نبيل للاستخدام غير التجاري فقط.\n\nلأن AF TTS يتضمن شيفرة GPL-3.0، فهو يُوزَّع برخصة GPL-3.0 أيضاً. الشيفرة المصدرية تُرفق مع حزمة التطبيق، ومعها نص الرخصة الكامل أدناه. لا يوجد أي ضمان.</string>
