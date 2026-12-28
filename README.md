@@ -22,6 +22,13 @@ Made by **Abu Fareed**.
 
 **Offline by default.** After a voice is downloaded it works with no network at all. Nothing is sent anywhere unless you choose the online voice and add your own key.
 
+## Four ways to speak
+
+- **19 built-in engines** with 244 voices, downloaded inside the app from their own publishers and used offline.
+- **The engines already on your device.** AF TTS lists the other text-to-speech engines installed on the phone and speaks through them too, so the voice you already paid for or set up is still reachable from here.
+- **Mixing them.** In the reading preferences you can give the emoji, the numbers and the punctuation their own voice, from any engine, built-in or from the device, while the main text keeps another. One sentence can be read by two engines.
+- **Online mode.** Add your own Gemini API key and the online voice speaks with it. No key is included and none is needed for the offline voices.
+
 ## The voice pages
 
 Tap a voice's name and you get its own page: size, language, engine, licence, any note from its publisher, whether it is installed and which version, the speaker number when the voice holds several speakers, a field to rename it, and the buttons that act on it. In the list you see only what you need to choose: the name, the size, Download, and Play sample where the voice publishes one.
