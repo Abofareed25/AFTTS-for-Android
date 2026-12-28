@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AFTTS</string>
+    <string name="app_name">AF TTS</string>
     <string name="switch_lang_desc">تبديل لغة التطبيق</string>
     <string name="src_offline">أوفلاين</string>
     <string name="sec_gemini">أصوات Gemini أونلاين</string>
@@ -38,7 +38,7 @@
     <string name="key_saved">تم الحفظ.</string>
     <string name="open_tts_settings">فتح إعدادات تحويل النص إلى كلام في أندرويد</string>
     <string name="open_accessibility">فتح إعدادات إمكانية الوصول</string>
-    <string name="sample_text">مرحباً! هذا اختبار لتطبيق AFTTS.</string>
+    <string name="sample_text">Hello! This is a test of AF TTS.\nمرحباً! هذا اختبار لتطبيق AF TTS.</string>
     <string name="choose_ar">الصوت العربي</string>
     <string name="choose_en">الصوت الإنجليزي</string>
     <string name="label_speaker">رقم المتحدث (0 = الأول)</string>
@@ -87,9 +87,12 @@
     <string name="rp_level_none">عدم قراءة علامات الترقيم</string>
     <string name="rp_level_note">في وضع البعض، تُقرأ النقطة والفاصلة والشرطة فقط داخل الكلمة أو العنوان، مثل www نقطة site نقطة com.</string>
     <string name="percent_fmt">%d بالمئة</string>
-    <string name="act_increase">زيادة بمقدار 10</string>
-    <string name="act_decrease">إنقاص بمقدار 10</string>
-    <string name="act_reset">إعادة إلى 100 بالمئة</string>
+    <string name="act_increase">زيادة بمقدار 5</string>
+    <string name="act_decrease">إنقاص بمقدار 5</string>
+    <string name="slider_up">زيادة %1$s</string>
+    <string name="slider_down">إنقاص %1$s</string>
+    <string name="sliders_reset">إعادة تعيين</string>
+    <string name="act_reset">إعادة إلى 50 بالمئة</string>
     <string name="stopped">تم الإيقاف.</string>
     <string name="settings_button_desc">الإعدادات</string>
     <string name="sample_stopped">تم إيقاف العينة.</string>
@@ -111,7 +114,7 @@
     <string name="about_heading">الشكر والتراخيص</string>
     <string name="about_gpl">نص رخصة GPL-3.0 الكامل</string>
     <string name="about_cadence">نص رخصة Cadence Pulse الكامل</string>
-    <string name="about_body">أصوات فصيح وأدوات التشكيل ومحرك الكلام داخل AF TTS مأخوذة من مشروع فصيح من PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android، رخصة GPL-3.0) ومن كتالوج الأصوات والأصوات في github.com/riadassoum/Fasih. تُنزَّل الأصوات مباشرة من هذا الكتالوج، فتظهر الأصوات الجديدة هنا عند نشرها.\n\nمحرك الكلام: RHVoice (github.com/RHVoice/RHVoice)، مشروع GPL، مع تعديلات فصيح.\nالصوت الإنجليزي BDL: من RHVoice، رخصة CMU، والتسجيلات من متحدث bdl في CMU ARCTIC.\nالتشكيل: برق من PlanetBlindTech (GPL-3.0). نموذج الراوي من TigreGotico (Apache-2.0)، ومحسّن من مشروع فصيح. ONNX Runtime: رخصة MIT.\nكل صوت يحتفظ برخصته وذكر صاحبه كما في بطاقته في الكتالوج. صوت نبيل للاستخدام غير التجاري فقط.\n\nلأن AF Toolbox Pro يتضمن شيفرة GPL-3.0، فهو يُوزَّع برخصة GPL-3.0 أيضاً. الشيفرة المصدرية تُرفق مع حزمة التطبيق، ومعها نص الرخصة الكامل أدناه. لا يوجد أي ضمان.</string>
+    <string name="about_body">أصوات فصيح وأدوات التشكيل ومحرك الكلام داخل AF TTS مأخوذة من مشروع فصيح من PlanetBlindTech (github.com/PlanetBlindTech/Fasih-Android، رخصة GPL-3.0) ومن كتالوج الأصوات والأصوات في github.com/riadassoum/Fasih. تُنزَّل الأصوات مباشرة من هذا الكتالوج، فتظهر الأصوات الجديدة هنا عند نشرها.\n\nمحرك الكلام: RHVoice (github.com/RHVoice/RHVoice)، مشروع GPL، مع تعديلات فصيح.\nالصوت الإنجليزي BDL: من RHVoice، رخصة CMU، والتسجيلات من متحدث bdl في CMU ARCTIC.\nالتشكيل: برق من PlanetBlindTech (GPL-3.0). نموذج الراوي من TigreGotico (Apache-2.0)، ومحسّن من مشروع فصيح. ONNX Runtime: رخصة MIT.\nكل صوت يحتفظ برخصته وذكر صاحبه كما في بطاقته في الكتالوج. صوت نبيل للاستخدام غير التجاري فقط.\n\nلأن AF TTS يتضمن شيفرة GPL-3.0، فهو يُوزَّع برخصة GPL-3.0 أيضاً. الشيفرة المصدرية تُرفق مع حزمة التطبيق، ومعها نص الرخصة الكامل أدناه. لا يوجد أي ضمان.</string>
     <string name="repair_title">إصلاح الحروف الساكنة</string>
     <string name="repair_note">يطبّق رقعة إصلاح الحروف من فصيح على الأصوات العربية التي تدعمها (معظم الأصوات العربية غير بريميوم). قد يجعل بعض الحروف أوضح. هو مطفأ افتراضياً، وتغييره يعيد بناء بيانات الصوت في الخلفية وقد يستغرق ثوانٍ لكل صوت.</string>
     <string name="about_voices_heading">رخص الأصوات</string>
