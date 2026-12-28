@@ -4,6 +4,8 @@
 
 AF TTS is a text-to-speech engine for Android, in Arabic and English. It is not a demo or a single-voice app: it installs as a real Android TTS engine, so any app that can speak can use it, and it carries 19 engine families and 244 voices of its own.
 
+**One place for the open-source engines.** This app exists to bring the open-source speech engines together in one place. Instead of installing a different app for every engine and every voice, you get them all behind one engine: one list of voices, one set of controls, one set of Arabic reading rules, and the engines already on your phone reachable from the same screen.
+
 Made by **Abu Fareed**.
 
 - Package `com.af.tts` · version V200 (versionCode 111) · Android 7.0 and up
